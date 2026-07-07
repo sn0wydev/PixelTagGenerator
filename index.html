@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tag Generator — wplace pixel reference</title>
+<style>
+  :root{
+    --ink:#0d0d10;
+    --panel:#17161c;
+    --panel-2:#1f1e26;
+    --line:#33313d;
+    --spray:#ff2e63;
+    --spray-2:#08d9d6;
+    --paper:#eaeaea;
+    --dim:#8b8896;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 10%, #23202b 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #1b2a2a 0%, transparent 40%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Segoe UI', system-ui, sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{ max-width:760px; margin:0 auto; }
+  h1{
+    font-family:'Impact','Arial Black',sans-serif;
+    font-size:clamp(28px,6vw,42px);
+    letter-spacing:1px;
+    margin:0 0 4px;
+    background:linear-gradient(90deg,var(--spray),var(--spray-2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    transform:skewX(-6deg);
+    display:inline-block;
+  }
+  .sub{ color:var(--dim); font-size:13.5px; margin:0 0 22px; line-height:1.5; }
+  .sub code{ background:var(--panel-2); padding:1px 6px; border-radius:4px; color:var(--spray-2); }
+
+  .canvas-shell{
+    background:
+      repeating-conic-gradient(#232228 0% 25%, #1c1b21 0% 50%) 0 0/24px 24px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    display:flex;
+    justify-content:center;
+    overflow:auto;
+    margin-bottom:18px;
+  }
+  canvas{ image-rendering:pixelated; max-width:100%; height:auto; }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px;
+    margin-bottom:14px;
+  }
+  .panel h2{
+    font-size:11px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--dim); margin:0 0 14px; font-weight:600;
+  }
+  .row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px; }
+  .row:last-child{ margin-bottom:0; }
+  .field{ flex:1; min-width:140px; }
+  .field label{
+    display:block; font-size:12px; color:var(--dim); margin-bottom:6px;
+  }
+  .field .val{ color:var(--spray-2); font-weight:600; }
+  input[type=text]{
+    width:100%; background:var(--panel-2); border:1px solid var(--line);
+    color:var(--paper); border-radius:6px; padding:9px 10px; font-size:15px;
+    font-family:inherit;
+  }
+  input[type=range]{ width:100%; accent-color:var(--spray); }
+  input[type=color]{
+    width:44px; height:34px; border:1px solid var(--line); border-radius:6px;
+    background:none; padding:2px; cursor:pointer;
+  }
+  .color-field{ display:flex; align-items:center; gap:10px; }
+  .color-field label{ margin:0; flex:1; }
+  .toggles{ display:flex; gap:10px; flex-wrap:wrap; }
+  .toggles label{
+    display:flex; align-items:center; gap:6px; font-size:13px; color:var(--dim);
+    background:var(--panel-2); padding:8px 12px; border-radius:6px; cursor:pointer;
+    border:1px solid var(--line);
+  }
+  .toggles input{ accent-color:var(--spray); }
+
+  .btn{
+    background:linear-gradient(90deg,var(--spray),#ff5f8d);
+    color:#fff; border:none; border-radius:7px; padding:12px 18px;
+    font-weight:700; font-size:14px; cursor:pointer; letter-spacing:.3px;
+    width:100%;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+
+  .meta{ font-size:12px; color:var(--dim); text-align:center; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TAG GENERATOR</h1>
+  <p class="sub">Bubble-graffiti text, pixelated to blocks. Colors are freehand pickers — match them to wplace's own palette picker when you place, since I can't guarantee an exact hex match to their 64-color set.</p>
+
+  <div class="canvas-shell">
+    <canvas id="cv" width="900" height="420"></canvas>
+  </div>
+
+  <div class="panel">
+    <h2>Text</h2>
+    <div class="row">
+      <div class="field" style="flex:2">
+        <input type="text" id="text" value="@347" maxlength="14">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Curve / bounce <span class="val" id="curveVal">55</span></label>
+        <input type="range" id="curve" min="0" max="100" value="55"></div>
+      <div class="field"><label>Slant <span class="val" id="slantVal">14</span>°</label>
+        <input type="range" id="slant" min="-30" max="30" value="14"></div>
+      <div class="field"><label>Letter chunk <span class="val" id="chunkVal">1.15</span></label>
+        <input type="range" id="chunk" min="80" max="160" value="115"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Pixel &amp; style</h2>
+    <div class="row">
+      <div class="field"><label>Pixel block size <span class="val" id="pxVal">8</span>px</label>
+        <input type="range" id="pixelSize" min="3" max="16" value="8"></div>
+      <div class="field"><label>Outline thickness <span class="val" id="outVal">14</span></label>
+        <input type="range" id="outline" min="0" max="28" value="14"></div>
+    </div>
+    <div class="row">
+      <div class="field color-field">
+        <input type="color" id="fillColor" value="#ff2e63">
+        <label>Fill</label>
+      </div>
+      <div class="field color-field">
+        <input type="color" id="outlineColor" value="#0d0d10">
+        <label>Outline</label>
+      </div>
+      <div class="field color-field">
+        <input type="color" id="shadowColor" value="#08d9d6">
+        <label>Drop shadow</label>
+      </div>
+      <div class="field color-field">
+        <input type="color" id="bgColor" value="#151419">
+        <label>Background</label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="toggles">
+        <label><input type="checkbox" id="showGrid" checked> Pixel grid overlay</label>
+        <label><input type="checkbox" id="transparentBg"> Transparent background</label>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" id="download">Download PNG</button>
+  <p class="meta">Zoom in when placing — each visible block here should map to one wplace pixel.</p>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+
+const el = id => document.getElementById(id);
+const textInput = el('text');
+const curve = el('curve'), slant = el('slant'), chunk = el('chunk');
+const pixelSize = el('pixelSize'), outline = el('outline');
+const fillColor = el('fillColor'), outlineColor = el('outlineColor');
+const shadowColor = el('shadowColor'), bgColor = el('bgColor');
+const showGrid = el('showGrid'), transparentBg = el('transparentBg');
+
+const labels = {curve:'curveVal', slant:'slantVal', chunk:'chunkVal', pixelSize:'pxVal', outline:'outVal'};
+function syncLabels(){
+  el('curveVal').textContent = curve.value;
+  el('slantVal').textContent = slant.value;
+  el('chunkVal').textContent = (chunk.value/100).toFixed(2);
+  el('pxVal').textContent = pixelSize.value;
+  el('outVal').textContent = outline.value;
+}
+
+function draw(){
+  syncLabels();
+  const text = textInput.value || '@347';
+  const curveAmt = curve.value / 100;
+  const slantDeg = parseFloat(slant.value);
+  const chunkiness = chunk.value / 100;
+  const px = parseInt(pixelSize.value);
+  const outlineW = parseInt(outline.value);
+
+  // --- Hi-res working canvas ---
+  const hi = document.createElement('canvas');
+  hi.width = W; hi.height = H;
+  const hctx = hi.getContext('2d');
+
+  // background
+  if(!transparentBg.checked){
+    hctx.fillStyle = bgColor.value;
+    hctx.fillRect(0,0,W,H);
+  }
+
+  const fontSize = 150 * chunkiness;
+  hctx.font = `900 ${fontSize}px 'Arial Black', Impact, sans-serif`;
+  hctx.textBaseline = 'middle';
+  hctx.textAlign = 'left';
+
+  // measure total width with per-letter tracking
+  const letters = text.split('');
+  const tracking = fontSize * 0.06;
+  let totalW = 0;
+  const widths = letters.map(ch=>{
+    const w = hctx.measureText(ch).width;
+    totalW += w + tracking;
+    return w;
+  });
+  totalW -= tracking;
+
+  let cx = W/2 - totalW/2;
+  const cy = H/2;
+  const n = letters.length;
+
+  // shadow pass (offset duplicate), then outline+fill pass per letter
+  const passes = [
+    {mode:'shadow', dx: fontSize*0.09, dy: fontSize*0.11, color: shadowColor.value},
+    {mode:'main'}
+  ];
+
+  passes.forEach(pass=>{
+    let x = cx;
+    letters.forEach((ch,i)=>{
+      const w = widths[i];
+      const t = n>1 ? i/(n-1) : 0;
+      const wave = Math.sin(t*Math.PI*1.6 + 0.3) * (fontSize*0.32) * curveAmt;
+      const rot = (Math.sin(t*Math.PI*1.6 + 0.3 + 0.3) * 14 * curveAmt + slantDeg) * Math.PI/180;
+      const midX = x + w/2;
+      const midY = cy - wave;
+
+      hctx.save();
+      hctx.translate(midX + (pass.mode==='shadow'?pass.dx:0), midY + (pass.mode==='shadow'?pass.dy:0));
+      hctx.rotate(rot);
+
+      if(pass.mode==='shadow'){
+        hctx.fillStyle = pass.color;
+        hctx.fillText(ch, -w/2, 0);
+      } else {
+        if(outlineW>0){
+          hctx.lineJoin = 'round';
+          hctx.miterLimit = 2;
+          hctx.strokeStyle = outlineColor.value;
+          hctx.lineWidth = outlineW * (fontSize/150) * 0.9;
+          hctx.strokeText(ch, -w/2, 0);
+        }
+        hctx.fillStyle = fillColor.value;
+        hctx.fillText(ch, -w/2, 0);
+      }
+      hctx.restore();
+      x += w + tracking;
+    });
+  });
+
+  // --- Pixelate: downscale then upscale with no smoothing ---
+  const smallW = Math.max(1, Math.round(W/px));
+  const smallH = Math.max(1, Math.round(H/px));
+  const small = document.createElement('canvas');
+  small.width = smallW; small.height = smallH;
+  const sctx = small.getContext('2d');
+  sctx.imageSmoothingEnabled = true;
+  sctx.drawImage(hi, 0, 0, smallW, smallH);
+
+  ctx.clearRect(0,0,W,H);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, smallW, smallH, 0, 0, W, H);
+
+  if(showGrid.checked){
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for(let gx=0; gx<=W; gx+=px){ ctx.moveTo(gx+0.5,0); ctx.lineTo(gx+0.5,H); }
+    for(let gy=0; gy<=H; gy+=px){ ctx.moveTo(0,gy+0.5); ctx.lineTo(W,gy+0.5); }
+    ctx.stroke();
+  }
+}
+
+[textInput,curve,slant,chunk,pixelSize,outline,fillColor,outlineColor,shadowColor,bgColor,showGrid,transparentBg]
+  .forEach(i=>i.addEventListener('input', draw));
+
+el('download').addEventListener('click', ()=>{
+  // redraw once without grid for the export
+  const gridWasOn = showGrid.checked;
+  showGrid.checked = false;
+  draw();
+  const link = document.createElement('a');
+  link.download = `tag-${(textInput.value||'tag').replace(/[^a-z0-9@]/gi,'_')}.png`;
+  link.href = cv.toDataURL('image/png');
+  link.click();
+  showGrid.checked = gridWasOn;
+  draw();
+});
+
+draw();
+</script>
+</body>
+</html>
